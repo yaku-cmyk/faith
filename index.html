@@ -27,7 +27,7 @@ input,select,textarea{width:100%}label{display:block;font-size:14px;color:var(--
 .tag{display:inline-block;background:var(--ac2);color:var(--ac);border-radius:20px;padding:1px 10px;font-size:13px;margin:2px 4px 2px 0;cursor:pointer}
 .note{border-left:3px solid var(--ac);padding:2px 10px;margin-top:8px;white-space:pre-wrap}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-nav button{flex:1;border:0;border-radius:0;background:none;padding:8px 0;font-size:12px;color:var(--mu)}nav button b{display:block;font-size:20px}nav button.on{color:var(--ac)}
+nav button{flex:1;min-width:0;border:0;border-radius:0;background:none;padding:8px 0;font-size:12px;color:var(--mu)}nav button b{display:block;font-size:20px}nav button.on{color:var(--ac)}
 .bar{display:flex;gap:6px;align-items:flex-end;height:70px}.bar i{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:3px}
 .res{font-size:28px;color:var(--ac);font-weight:700}
 summary{cursor:pointer;font-weight:600}textarea{min-height:90px}
@@ -35,7 +35,7 @@ summary{cursor:pointer;font-weight:600}textarea{min-height:90px}
 </head>
 <body>
 <main id="app"></main>
-<nav id="nav"><button onclick="go(0)"><b>🕌</b>礼拜</button><button onclick="go(1)"><b>📖</b>经训</button><button onclick="go(2)"><b>💰</b>天课</button><button onclick="go(3)"><b>✅</b>功修</button><button onclick="go(4)"><b>☰</b>更多</button></nav>
+<nav id="nav"><button data-t="0" onclick="go(0)"><b>🕌</b>礼拜</button><button data-t="5" onclick="go(5)"><b>🧎</b>教程</button><button data-t="1" onclick="go(1)"><b>📖</b>经训</button><button data-t="2" onclick="go(2)"><b>💰</b>天课</button><button data-t="3" onclick="go(3)"><b>✅</b>功修</button><button data-t="4" onclick="go(4)"><b>☰</b>更多</button></nav>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),p2=n=>String(n).padStart(2,'0');
 let S={tab:0,loc:{n:'新加坡',lat:1.3521,lng:103.8198,tz:8},m:'sea',asr:1,notes:{},my:[],log:{},z:{b:'s',cur:'SGD'},tas:0,tgt:33,fs:30};
@@ -163,9 +163,75 @@ function vM(){const q=qibla();return `<div class="card"><b>🧭 朝向(Qibla)</b
 <div class="card mu">Faith 仅为辅助工具。礼拜时间、天课与经文内容请以当地清真寺、学者及权威经本为准。古兰经阿文与汉译(马坚译本)来自开源项目 all-quran(MIT);圣训来自 fawazahmed0/hadith-api(阿文及多语种译本,暂无中文)。译文仅供阅读参考,请以权威经本和学者解释为准。</div>`}
 function tas(n){S.tas=n?S.tas+1:0;save();$('#tn').textContent=S.tas;$('#tt').textContent=S.tas&&S.tas%S.tgt==0?'✓ 完成 '+S.tas/S.tgt+' 组':'';try{n&&navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
 function rest(){try{const d=JSON.parse($('#bk').value);if(!d||typeof d!='object')throw 0;S=Object.assign(S,d);save();render()}catch(e){$('#bks').textContent='备份文本无效'}}
+/* ---------- 礼拜教程 ---------- */
+const DR=Math.PI/180,pp=(p,a,l)=>[p[0]+l*Math.cos(a*DR),p[1]+l*Math.sin(a*DR)];
+const PB={h:[100,92],l:0,hd:-90,t:90,s:90,f:15,u:85,w:85,pt:0};
+const PO={QAWM:{},FOLD:{u:70,w:15},TAKBIR:{u:10,w:-80},RUKU:{h:[78,92],l:88,hd:5,t:88,s:92,u:136,w:140},SUJ:{h:[82,130],l:118,hd:55,t:82,s:188,f:40,u:-5,w:90},JAL:{h:[82,157],t:10,s:175,f:180,u:52,w:52}};
+const PF={FOLD:{w:-40},TAKBIR:{u:40,w:-70},RUKU:{h:[84,95],l:72,hd:-5,t:78,s:100,u:120,w:125},SUJ:{h:[80,134],l:112,hd:40,t:72,s:188,u:30,w:85},JAL:{h:[84,163],t:-25,s:160,f:0,u:40,w:25}};
+function spec(n,g){const b=/^(TASH|SAL)/.test(n)?'JAL':n,o=Object.assign({},PB,PO[b],g=='f'?PF[b]:{});if(n=='TASH')o.pt=1;if(n=='SALR')o.hd=-72;if(n=='SALL')o.hd=-108;return o}
+function calc(o){const a=-90+o.l,hip=o.h,neck=pp(hip,a,46),sh=pp(hip,a,41),head=pp(neck,o.hd,11),kn=pp(hip,o.t,38),an=pp(kn,o.s,38),toe=pp(an,o.f,14),el=pp(sh,o.u,30),ha=pp(el,o.w,27);return[...hip,...neck,...sh,...head,...kn,...an,...toe,...el,...ha,o.pt]}
+function fig(v){const P=i=>v[i].toFixed(1)+','+v[i+1].toFixed(1);return `<rect x="10" y="172" width="240" height="5" rx="2" style="fill:var(--bd)"/><text x="250" y="18" text-anchor="end" style="fill:var(--mu);font-size:12px">克尔白 →</text><g style="stroke:var(--ac);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none"><polyline points="${P(0)} ${P(8)} ${P(10)} ${P(12)}"/><polyline points="${P(0)} ${P(2)}"/><polyline points="${P(4)} ${P(14)} ${P(16)}"/>${v[18]>.5?`<line x1="${v[16]}" y1="${v[17]}" x2="${v[16]+1}" y2="${v[17]-11}" style="stroke-width:3"/>`:''}</g><circle cx="${v[6]}" cy="${v[7]}" r="9" style="fill:var(--ac2);stroke:var(--ac);stroke-width:3"/><circle cx="${v[6]+9}" cy="${v[7]+1}" r="2" style="fill:var(--ac)"/>`}
+/*ENGINE_END*/
+const W={
+tak:{n:'大赞词',ar:'اللَّهُ أَكْبَرُ',tr:'Allāhu akbar',zh:'真主至大'},
+thana:{n:'开拜词(赞主词)',s:1,ar:'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ',tr:'Subḥānaka Allāhumma wa bi-ḥamdika, wa tabāraka ismuka, wa taʿālā jadduka, wa lā ilāha ghayruk',zh:'主啊,你是超绝的,一切赞颂归于你;你的名字吉祥,你的尊贵至高,除你之外绝无应受崇拜的。'},
+taaw:{n:'求护词',s:1,ar:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',tr:'Aʿūdhu billāhi minash-shayṭānir-rajīm',zh:'我求真主庇护,免遭被驱逐的恶魔之害。'},
+basm:{n:'奉主之名',s:1,ar:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',tr:'Bismillāhir-raḥmānir-raḥīm',zh:'奉至仁至慈的真主之名。'},
+fat:{n:'开端章(必须诵读)',ar:'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ۝ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝ مَٰلِكِ يَوْمِ ٱلدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ ۝ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',tr:'Al-ḥamdu lillāhi rabbil-ʿālamīn. Ar-raḥmānir-raḥīm. Māliki yawmid-dīn. Iyyāka naʿbudu wa iyyāka nastaʿīn. Ihdinaṣ-ṣirāṭal-mustaqīm. Ṣirāṭalladhīna anʿamta ʿalayhim, ghayril-maghḍūbi ʿalayhim wa laḍ-ḍāllīn',zh:'一切赞颂全归真主,众世界的主;至仁至慈的主;报应日的主。我们只崇拜你,只求你援助。求你引导我们走上正路,走上你所恩赐者的路,不是受谴怒者的路,也不是迷误者的路。'},
+amin:{n:'阿米乃',s:1,ar:'آمِينَ',tr:'Āmīn',zh:'求你应允。'},
+sur:{n:'短章(例:忠诚章)',ar:'قُلْ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ',tr:'Qul huwa Allāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakun lahū kufuwan aḥad',zh:'你说:“他是真主,是独一的主。真主是万物所仰赖的。他没有生育,也没有被生。没有任何事物可以与他相比。”(可换成任一短章,或不少于三节短经文)'},
+ruk:{n:'鞠躬赞词',ar:'سُبْحَانَ رَبِّيَ الْعَظِيمِ',tr:'Subḥāna rabbiyal-ʿaẓīm',zh:'我的伟大的主是超绝的。',note:'至少 3 遍'},
+tasm:{n:'起身词',ar:'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ',tr:'Samiʿa Allāhu liman ḥamidah',zh:'真主听到了赞颂他的人。',note:'起身时'},
+tahm:{n:'站直后',ar:'رَبَّنَا لَكَ الْحَمْدُ',tr:'Rabbanā lakal-ḥamd',zh:'我们的主啊,一切赞颂全归于你。',note:'单独礼者两句都念;随拜者只念这一句'},
+suj:{n:'叩头赞词',ar:'سُبْحَانَ رَبِّيَ الْأَعْلَى',tr:'Subḥāna rabbiyal-aʿlā',zh:'我的至高的主是超绝的。',note:'至少 3 遍'},
+tash:{n:'作证词(太夏胡德)',ar:'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',tr:'At-taḥiyyātu lillāhi waṣ-ṣalawātu waṭ-ṭayyibāt. As-salāmu ʿalayka ayyuhan-nabiyyu wa raḥmatullāhi wa barakātuh. As-salāmu ʿalaynā wa ʿalā ʿibādillāhiṣ-ṣāliḥīn. Ashhadu an lā ilāha illallāh, wa ashhadu anna Muḥammadan ʿabduhu wa rasūluh',zh:'一切敬礼、祈祷、美好都归真主。先知啊,愿平安、真主的怜悯和吉庆降临你。愿平安降临我们和真主的正直仆人。我作证除真主外绝无应受崇拜的,我作证穆罕默德是他的仆人和使者。'},
+sal:{n:'祝福词(萨拉瓦特)',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ',tr:'Allāhumma ṣalli ʿalā Muḥammadin wa ʿalā āli Muḥammad, kamā ṣallayta ʿalā Ibrāhīma wa ʿalā āli Ibrāhīm, innaka ḥamīdun majīd. Allāhumma bārik ʿalā Muḥammadin wa ʿalā āli Muḥammad, kamā bārakta ʿalā Ibrāhīma wa ʿalā āli Ibrāhīm, innaka ḥamīdun majīd',zh:'主啊,求你赐福穆罕默德及其家属,如同你赐福易卜拉欣及其家属;你确是可赞颂的、尊贵的。主啊,求你降祉穆罕默德及其家属,如同你降祉易卜拉欣及其家属;你确是可赞颂的、尊贵的。'},
+dua:{n:'末坐祈祷',ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',tr:'Rabbanā ātinā fid-dunyā ḥasanatan wa fil-ākhirati ḥasanatan wa qinā ʿadhāban-nār',zh:'我们的主啊,求你在今世赐我们幸福,在后世赐我们幸福,并保护我们免受火狱的刑罚。'},
+sl:{n:'道安词',ar:'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',tr:'As-salāmu ʿalaykum wa raḥmatullāh',zh:'愿平安与真主的怜悯降临你们。'}};
+const AC={
+niy:{m:'面向克尔白站直,双脚平行,相距约四指宽;目光落在叩头处;心中立意:“我要为真主礼某某拜”。',f:'面向克尔白站直,双脚并拢;目光落在叩头处;心中立意:“我要为真主礼某某拜”。'},
+tak:{m:'说“真主至大”的同时双手举起:掌心朝向克尔白,拇指触及耳垂,指尖约与耳上缘齐平。',f:'说“真主至大”的同时双手举到肩部高度,掌心朝向克尔白。'},
+fold:{m:'随即放下手:右手放在左手上,置于肚脐下方;小指和拇指环握左手腕,其余三指平放在左腕上。目视叩头处。',f:'随即放下手:右手放在左手上,置于胸前(不环握手腕,平放即可)。目视叩头处。'},
+rise:{m:'说“真主至大”起立,双手同样叠放在肚脐下。起立时尽量不用手撑地。',f:'说“真主至大”起立,双手同样叠放在胸前。起立时尽量不用手撑地。'},
+ruk:{m:'说“真主至大”并俯身鞠躬:背与颈项平直,头与背齐平;两腿伸直;双手抓握膝盖,手指自然张开;目视脚背。',f:'说“真主至大”并俯身鞠躬:弯得比男士浅,背不必完全放平;两膝微屈;手指并拢扶在膝上;双臂靠近身体。'},
+qaw:{m:'直起身,站直,双手自然垂在两侧,稍作停顿。',f:'直起身,站直,双手自然垂在两侧,稍作停顿。'},
+suj:{m:'说“真主至大”下去叩头:先落双膝,再落双手,然后先鼻后额着地。头在两手之间,手指并拢朝向克尔白;两肘离开地面和身体两侧,腹部离开大腿;脚趾着地并朝向克尔白。',f:'说“真主至大”下去叩头:先落双膝,再落双手,然后先鼻后额着地。身体收拢:腹部贴住大腿,双臂贴近身体两侧,前臂可平放在地上;脚趾着地。'},
+jal:{m:'说“真主至大”抬头坐起:坐在平放的左脚上,竖起右脚,脚趾朝向克尔白;双手放在大腿上,指尖到膝盖;稍作停顿(哈乃斐学派此处没有必须念的词)。',f:'说“真主至大”抬头坐起:双脚从右侧伸出,坐在左臀上;双手放在大腿上,指尖到膝盖;稍作停顿(哈乃斐学派此处没有必须念的词)。'},
+tash:{m:'坐姿同上,双手放在大腿上。念到“لا إله”时右手食指抬起,念到“إلا الله”时放下(拇指与中指可圈成环,其余手指收拢)。',f:'坐姿同上(坐在左臀上),双手放在大腿上。念到“لا إله”时右手食指抬起,念到“إلا الله”时放下。'},
+sal:{m:'坐姿不变,先向右转头说道安词,再向左转头重复一遍,礼拜结束。',f:'坐姿不变,先向右转头说道安词,再向左转头重复一遍,礼拜结束。'}};
+const LN={g:'m',R:2,i:0,play:0};let STEPS=[],LTM=null,LC=null,LF=null,LT=null,LTO=-1,LRUN=false;
+const nt=(w,n)=>Object.assign({},w,{note:n});
+function build(g,R){const st=[],A=(t,pose,act,say)=>st.push({t,pose,act:AC[act][g],say});
+ A('立意','QAWM','niy',[]);A('开拜大赞词','TAKBIR','tak',[W.tak]);
+ for(let k=1;k<=R;k++){const sr=k<=2;
+  A(`第${k}拜 · 站立诵读`,'FOLD',k==1?'fold':'rise',k==1?[W.thana,W.taaw,W.basm,W.fat,W.amin,W.sur]:[nt(W.tak,'起立时念'),W.basm,W.fat,W.amin,...(sr?[W.sur]:[])]);
+  A(`第${k}拜 · 鞠躬`,'RUKU','ruk',[nt(W.tak,'下去时念'),W.ruk]);
+  A(`第${k}拜 · 起身`,'QAWM','qaw',[W.tasm,W.tahm]);
+  A(`第${k}拜 · 第一次叩头`,'SUJ','suj',[nt(W.tak,'下去时念'),W.suj]);
+  A(`第${k}拜 · 坐起`,'JAL','jal',[nt(W.tak,'抬头时念')]);
+  A(`第${k}拜 · 第二次叩头`,'SUJ','suj',[nt(W.tak,'下去时念'),W.suj]);
+  if(k==R){A('末坐 · 作证词与祈祷','TASH','tash',[W.tash,W.sal,W.dua]);A('道安 · 向右','SALR','sal',[W.sl]);A('道安 · 向左','SALL','sal',[W.sl])}
+  else if(k==2){A('首次坐 · 作证词','TASH','tash',[W.tash])}}
+ return st}
+function lset(n,inst){const v=calc(spec(n,LN.g));if(inst||!LC){LC=v;LF=v;LT=v;LTO=-1;const f=$('#fig');f&&(f.innerHTML=fig(v));return}LF=LC.slice();LT=v;LTO=performance.now();if(!LRUN){LRUN=true;requestAnimationFrame(lloop)}}
+function lloop(t){if(!$('#fig')){LRUN=false;return}if(LTO<0){LRUN=false;return}let k=Math.min(1,(t-LTO)/800);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;LC=LF.map((a,i)=>a+(LT[i]-a)*e);$('#fig').innerHTML=fig(LC);if(k>=1){LTO=-1;LRUN=false}else requestAnimationFrame(lloop)}
+const LINFO=`<details class="card"><summary>① 礼拜前的条件</summary><p>身体与衣物、场所洁净;已做小净(无小净则礼拜无效,必要时大净);时间已到;面向克尔白;遮羞(男士:肚脐到膝盖;女士:除脸、双手、双脚外全身);心中立意。</p></details>
+<details class="card"><summary>② 男女差异一览(哈乃斐)</summary><div class="pr"><span>举手</span><span>男:至耳 / 女:至肩</span></div><div class="pr"><span>手位</span><span>男:肚脐下,环握腕 / 女:胸前,平放</span></div><div class="pr"><span>站立双脚</span><span>男:约四指宽 / 女:并拢</span></div><div class="pr"><span>鞠躬</span><span>男:背放平、腿直 / 女:稍浅、膝微屈</span></div><div class="pr"><span>叩头</span><span>男:肘离地、腹离腿 / 女:身体收拢、腹贴腿</span></div><div class="pr"><span>坐姿</span><span>男:坐左脚竖右脚 / 女:双脚出右侧、坐左臀</span></div><div class="pr"><span>出声诵读</span><span>男:可出声 / 女:一律低声</span></div></details>
+<details class="card"><summary>③ 每日五时拜功的拜数</summary><div class="pr"><span>晨礼</span><span>2 圣行 + 2 主命</span></div><div class="pr"><span>晌礼</span><span>4 圣行 + 4 主命 + 2 圣行</span></div><div class="pr"><span>晡礼</span><span>(4 圣行,非强调)+ 4 主命</span></div><div class="pr"><span>昏礼</span><span>3 主命 + 2 圣行</span></div><div class="pr"><span>宵礼</span><span>(4 圣行,非强调)+ 4 主命 + 2 圣行 + 3 单拜(Witr,瓦直布)</span></div></details>
+<details class="card"><summary>④ 诵读规则与补充</summary><p>· 主命拜的前两拜,开端章之后要诵一章短章或不少于三节经文;第 3、4 拜只念开端章。圣行拜每一拜都加诵短章。<br>· “奉主之名”与“阿米乃”哈乃斐学派低声念。<br>· 晨礼、昏礼、宵礼的前两拜(昏、宵为前两拜):领拜者须出声诵读,单独礼者可出声或低声;晌礼、晡礼低声。女士一律低声。<br>· 四拜圣行拜首次坐时,在作证词后也念祝福词。<br>· 单拜(Witr)第 3 拜诵完短章后,说“真主至大”举手至耳,再放下叠手,念库努特祈祷词:<br><span class="ar" style="font-size:20px">اللَّهُمَّ إِنَّا نَسْتَعِينُكَ وَنَسْتَغْفِرُكَ وَنُؤْمِنُ بِكَ وَنَتَوَكَّلُ عَلَيْكَ وَنُثْنِي عَلَيْكَ الْخَيْرَ وَنَشْكُرُكَ وَلَا نَكْفُرُكَ وَنَخْلَعُ وَنَتْرُكُ مَنْ يَفْجُرُكَ، اللَّهُمَّ إِيَّاكَ نَعْبُدُ وَلَكَ نُصَلِّي وَنَسْجُدُ وَإِلَيْكَ نَسْعَى وَنَحْفِدُ وَنَرْجُو رَحْمَتَكَ وَنَخْشَى عَذَابَكَ إِنَّ عَذَابَكَ بِالْكُفَّارِ مُلْحِقٌ</span></p></details>
+<p class="mu">以上按哈乃斐学派的通行做法整理,个别细节各地教法学者可能略有差异。学习礼拜请务必请教当地伊玛目或教法学者,并以其指导为准。</p>`;
+function vL(){return `<div class="row" style="margin-bottom:8px"><button class="${LN.g=='m'?'sel':''}" onclick="LN.g='m';LN.i=0;render()">男士</button><button class="${LN.g=='f'?'sel':''}" onclick="LN.g='f';LN.i=0;render()">女士</button><span style="flex:1"></span><select style="width:auto" onchange="LN.R=+this.value;LN.i=0;render()">${[[2,'两拜(如晨礼主命)'],[3,'三拜(昏礼主命)'],[4,'四拜(晌/晡/宵礼主命)']].map(x=>`<option value="${x[0]}" ${LN.R==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+<div class="card" style="padding:8px"><svg id="fig" viewBox="0 0 260 190" width="100%" style="display:block;max-height:240px"></svg><div class="row" style="justify-content:center;margin-top:6px"><button onclick="lstep(-1)">‹ 上一步</button><button class="p" id="lp" onclick="lplay()">${LN.play?'⏸ 暂停':'▶ 播放全程'}</button><button onclick="lstep(1)">下一步 ›</button></div></div>
+<div class="card" id="lstep"></div><details class="card"><summary>全部步骤(点击跳转)</summary><div id="lall"></div></details>${LINFO}`}
+function showStep(inst){const s=STEPS[LN.i];$('#lstep').innerHTML=`<div class="ref">步骤 ${LN.i+1} / ${STEPS.length}</div><h3 style="margin:2px 0 6px">${s.t}</h3><p style="margin:0 0 6px">${s.act}</p>`+s.say.map(w=>`<div class="note" style="margin:10px 0"><b>${w.n}</b>${w.s?'<span class="tag">低声</span>':''}${w.note?`<span class="tag">${w.note}</span>`:''}<div class="ar" style="font-size:24px">${w.ar}</div><div class="mu" style="font-style:italic">${w.tr}</div><div>${w.zh}</div></div>`).join('')+(s.say.length?'':'<p class="mu">此步骤无需念词。</p>');lset(s.pose,inst);const a=$('#lall');if(a)a.innerHTML=STEPS.map((x,i)=>`<div class="pr ${i==LN.i?'on':''}" style="cursor:pointer" onclick="lgo(${i})"><span>${i+1}. ${x.t}</span></div>`).join('')}
+function initL(){STEPS=build(LN.g,LN.R);LN.i=Math.min(LN.i,STEPS.length-1);LC=null;showStep(true)}
+const lgo=i=>{LN.i=i;showStep()},lstep=d=>{LN.i=Math.max(0,Math.min(STEPS.length-1,LN.i+d));showStep()};
+function lplay(){LN.play=!LN.play;$('#lp').textContent=LN.play?'⏸ 暂停':'▶ 播放全程';clearTimeout(LTM);if(LN.play){if(LN.i>=STEPS.length-1)LN.i=0,showStep();lnext()}}
+function lnext(){clearTimeout(LTM);LTM=setTimeout(()=>{if(!$('#fig')||!LN.play)return;if(LN.i>=STEPS.length-1){LN.play=0;$('#lp').textContent='▶ 播放全程';return}LN.i++;showStep();lnext()},3600)}
+
 /* ---------- 框架 ---------- */
 function go(t){S.tab=t;save();lastDay='';render();scrollTo(0,0)}
-function render(){document.querySelectorAll('#nav button').forEach((b,i)=>b.classList.toggle('on',i==S.tab));$('#app').innerHTML=[vP,vR,vZ,vT,vM][S.tab]();if(S.tab==0){lastDay='';tick()}if(S.tab==1)drawList();if(S.tab==2)updZ()}
+function render(){document.querySelectorAll('#nav button').forEach((b,i)=>b.classList.toggle('on',b.dataset.t==S.tab));$('#app').innerHTML=[vP,vR,vZ,vT,vM,vL][S.tab]();if(S.tab==0){lastDay='';tick()}if(S.tab==1)drawList();if(S.tab==2)updZ();if(S.tab==5)initL()}
 render();setInterval(tick,1000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
