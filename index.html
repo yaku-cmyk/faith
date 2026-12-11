@@ -31,11 +31,12 @@ nav button{flex:1;min-width:0;border:0;border-radius:0;background:none;padding:8
 .bar{display:flex;gap:6px;align-items:flex-end;height:70px}.bar i{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:3px}
 .res{font-size:28px;color:var(--ac);font-weight:700}
 summary{cursor:pointer;font-weight:600}textarea{min-height:90px}
+.hl{fill:#3fa7e0;stroke:#3fa7e0;opacity:.5;animation:pl 1.3s ease-in-out infinite}@keyframes pl{50%{opacity:.22}}
 </style>
 </head>
 <body>
 <main id="app"></main>
-<nav id="nav"><button data-t="0" onclick="go(0)"><b>🕌</b>礼拜</button><button data-t="5" onclick="go(5)"><b>🧎</b>教程</button><button data-t="1" onclick="go(1)"><b>📖</b>经训</button><button data-t="2" onclick="go(2)"><b>💰</b>天课</button><button data-t="3" onclick="go(3)"><b>✅</b>功修</button><button data-t="4" onclick="go(4)"><b>☰</b>更多</button></nav>
+<nav id="nav"><button data-t="0" onclick="go(0)"><b>🕌</b>礼拜</button><button data-t="1" onclick="go(1)"><b>📖</b>经训</button><button data-t="2" onclick="go(2)"><b>💰</b>天课</button><button data-t="3" onclick="go(3)"><b>✅</b>功修</button><button data-t="4" onclick="go(4)"><b>☰</b>更多</button></nav>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),p2=n=>String(n).padStart(2,'0');
 let S={tab:0,loc:{n:'新加坡',lat:1.3521,lng:103.8198,tz:8},m:'sea',asr:1,notes:{},my:[],log:{},z:{b:'s',cur:'SGD'},tas:0,tgt:33,fs:30};
@@ -163,15 +164,33 @@ function vM(){const q=qibla();return `<div class="card"><b>🧭 朝向(Qibla)</b
 <div class="card mu">Faith 仅为辅助工具。礼拜时间、天课与经文内容请以当地清真寺、学者及权威经本为准。古兰经阿文与汉译(马坚译本)来自开源项目 all-quran(MIT);圣训来自 fawazahmed0/hadith-api(阿文及多语种译本,暂无中文)。译文仅供阅读参考,请以权威经本和学者解释为准。</div>`}
 function tas(n){S.tas=n?S.tas+1:0;save();$('#tn').textContent=S.tas;$('#tt').textContent=S.tas&&S.tas%S.tgt==0?'✓ 完成 '+S.tas/S.tgt+' 组':'';try{n&&navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
 function rest(){try{const d=JSON.parse($('#bk').value);if(!d||typeof d!='object')throw 0;S=Object.assign(S,d);save();render()}catch(e){$('#bks').textContent='备份文本无效'}}
-/* ---------- 礼拜教程 ---------- */
-const DR=Math.PI/180,pp=(p,a,l)=>[p[0]+l*Math.cos(a*DR),p[1]+l*Math.sin(a*DR)];
-const PB={h:[100,92],l:0,hd:-90,t:90,s:90,f:15,u:85,w:85,pt:0};
-const PO={QAWM:{},FOLD:{u:70,w:15},TAKBIR:{u:10,w:-80},RUKU:{h:[78,92],l:88,hd:5,t:88,s:92,u:136,w:140},SUJ:{h:[82,130],l:118,hd:55,t:82,s:188,f:40,u:-5,w:90},JAL:{h:[82,157],t:10,s:175,f:180,u:52,w:52}};
-const PF={FOLD:{w:-40},TAKBIR:{u:40,w:-70},RUKU:{h:[84,95],l:72,hd:-5,t:78,s:100,u:120,w:125},SUJ:{h:[80,134],l:112,hd:40,t:72,s:188,u:30,w:85},JAL:{h:[84,163],t:-25,s:160,f:0,u:40,w:25}};
+/* ---------- 礼拜 · 教程 · 小净大净 ---------- */
+const DR=Math.PI/180,pp=(p,a,l)=>[p[0]+l*Math.cos(a*DR),p[1]+l*Math.sin(a*DR)],lp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+const PB={h:[100,86],l:0,hd:-90,ho:-90,t:90,s:90,f:15,u:90,w:90,pt:0};
+const PO={QAWM:{},FOLD:{u:80,w:30},TAKBIR:{u:10,w:-140},RUKU:{h:[76,90],l:90,hd:8,ho:-62,t:80,s:80,u:136,w:136},SUJ:{h:[75,130],l:119,hd:40,ho:-18,t:82,s:186,f:25,u:-19,w:95},JAL:{h:[84,150],t:-40,s:105,f:40,t2:24,s2:176,f2:180,u:90,w:0}};
+const PF={FOLD:{u:70,w:-30},TAKBIR:{u:50,w:-60},RUKU:{h:[84,90],l:70,hd:-10,ho:-70,t:75,s:105,u:120,w:120},SUJ:{h:[72,134],l:117,hd:30,ho:-25,t:70,s:186,f:25,u:40,w:-10},JAL:{h:[86,161],t:-15,s:160,f:170,t2:-12,s2:165,f2:175,u:83,w:5}};
 function spec(n,g){const b=/^(TASH|SAL)/.test(n)?'JAL':n,o=Object.assign({},PB,PO[b],g=='f'?PF[b]:{});if(n=='TASH')o.pt=1;if(n=='SALR')o.hd=-72;if(n=='SALL')o.hd=-108;return o}
-function calc(o){const a=-90+o.l,hip=o.h,neck=pp(hip,a,46),sh=pp(hip,a,41),head=pp(neck,o.hd,11),kn=pp(hip,o.t,38),an=pp(kn,o.s,38),toe=pp(an,o.f,14),el=pp(sh,o.u,30),ha=pp(el,o.w,27);return[...hip,...neck,...sh,...head,...kn,...an,...toe,...el,...ha,o.pt]}
-function fig(v){const P=i=>v[i].toFixed(1)+','+v[i+1].toFixed(1);return `<rect x="10" y="172" width="240" height="5" rx="2" style="fill:var(--bd)"/><text x="250" y="18" text-anchor="end" style="fill:var(--mu);font-size:12px">克尔白 →</text><g style="stroke:var(--ac);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none"><polyline points="${P(0)} ${P(8)} ${P(10)} ${P(12)}"/><polyline points="${P(0)} ${P(2)}"/><polyline points="${P(4)} ${P(14)} ${P(16)}"/>${v[18]>.5?`<line x1="${v[16]}" y1="${v[17]}" x2="${v[16]+1}" y2="${v[17]-11}" style="stroke-width:3"/>`:''}</g><circle cx="${v[6]}" cy="${v[7]}" r="9" style="fill:var(--ac2);stroke:var(--ac);stroke-width:3"/><circle cx="${v[6]+9}" cy="${v[7]+1}" r="2" style="fill:var(--ac)"/>`}
-/*ENGINE_END*/
+function calc(o){const a=-90+o.l,hip=o.h,neck=pp(hip,a,50),sh=pp(hip,a,45),head=pp(neck,o.hd,12),d=(x,y)=>x==null?y:x,
+ kn=pp(hip,o.t,40),an=pp(kn,o.s,40),toe=pp(an,o.f,15),el=pp(sh,o.u,30),ha=pp(el,o.w,28),
+ h2=[hip[0]-3,hip[1]],s2=[sh[0]-3,sh[1]],k2=pp(h2,d(o.t2,o.t),40),a2=pp(k2,d(o.s2,o.s),40),t2=pp(a2,d(o.f2,o.f),15),e2=pp(s2,d(o.u2,o.u),30),r2=pp(e2,d(o.w2,o.w),28);
+ return[...hip,...neck,...sh,...head,...kn,...an,...toe,...el,...ha,o.pt,...k2,...a2,...t2,...e2,...r2,o.ho]}
+function fig(v,g){const f=g=='f',O='#2b3a31',SK='#e6b98f',SF='#cf9f76',P=i=>[v[i],v[i+1]],
+ C=f?{r:'#6b5b95',rf:'#574a7c',tr:'#6b5b95',tf:'#574a7c',hj:'#9b8bc4'}:{r:'#f1eee4',rf:'#d6d1c2',tr:'#7d8f99',tf:'#66777f'},
+ poly=(pts,w,c)=>{const s=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');return `<polyline points="${s}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${O}" stroke-width="${w+3}"/><polyline points="${s}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${c}" stroke-width="${w}"/>`},
+ dot=(p,r,c)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${c}" stroke="${O}" stroke-width="1.6"/>`,
+ hip=P(0),neck=P(2),sh=P(4),hd=P(6),kn=P(8),an=P(10),toe=P(12),el=P(14),ha=P(16),k2=P(19),a2=P(21),t2=P(23),e2=P(25),r2=P(27),
+ h2=[hip[0]-3,hip[1]],s2=[sh[0]-3,sh[1]],ang=v[29]*DR,u=[Math.cos(ang),Math.sin(ang)],fr=[-u[1],u[0]],
+ at=(a,b,k)=>[hd[0]+a*fr[0]+b*u[0],hd[1]+a*fr[1]+b*u[1]].map(x=>+x.toFixed(1)),lw=f?17:13;let o=`<rect width="260" height="190" rx="12" fill="#e9f1ec"/><rect x="14" y="172" width="232" height="6" rx="3" fill="#7fae93"/><text x="246" y="18" text-anchor="end" fill="#52705f" font-size="11">克尔白 →</text>`;
+ o+=poly([s2,P(25),r2],9.5,C.rf)+dot(r2,4.6,SF);
+ o+=poly([a2,t2],7,SF)+poly([h2,k2,a2],lw,C.tf);if(!f)o+=poly([h2,lp(h2,k2,.8)],19,C.rf);
+ o+=poly([neck,hd],8,SK)+poly([hip,sh],f?26:24,C.r);
+ o+=poly([an,toe],7,SK)+poly([hip,kn,an],lw,C.tr);if(!f)o+=poly([hip,lp(hip,kn,.8)],19,C.r);
+ if(f)o+=poly([neck,lp(neck,hip,.5)],17,C.hj);
+ o+=poly([sh,el,ha],9.5,C.r)+dot(ha,4.6,SK);if(v[18]>.5)o+=`<line x1="${ha[0]}" y1="${ha[1]}" x2="${ha[0]+2}" y2="${ha[1]-10}" stroke="${O}" stroke-width="5.2" stroke-linecap="round"/><line x1="${ha[0]}" y1="${ha[1]}" x2="${ha[0]+2}" y2="${ha[1]-10}" stroke="${SK}" stroke-width="2.6" stroke-linecap="round"/>`;
+ if(f){const hj=at(-2.5,0);o+=dot(hj,12.8,C.hj)+dot(at(3.5,-.5),8.6,SK)+dot(at(11.2,-1.5),2,SK).replace('/>','/>');o+=`<circle cx="${at(8,2.5)[0]}" cy="${at(8,2.5)[1]}" r="1.5" fill="${O}"/>`}
+ else{o+=dot(at(10.5,-.5),2.4,SK)+dot(hd,10.5,SK);const cp=at(0,8.5),de=(ang/DR+90).toFixed(0),bd=at(4.5,-8.6);o+=`<ellipse cx="${bd[0]}" cy="${bd[1]}" rx="3.2" ry="3.4" fill="#3b2f2a"/><ellipse cx="${cp[0]}" cy="${cp[1]}" rx="10.2" ry="4.6" fill="#fbfaf5" stroke="${O}" stroke-width="1.6" transform="rotate(${de} ${cp[0]} ${cp[1]})"/>`;const ey=at(5.2,2.5);o+=`<circle cx="${ey[0]}" cy="${ey[1]}" r="1.5" fill="${O}"/>`}
+ return o}
+
 const W={
 tak:{n:'大赞词',ar:'اللَّهُ أَكْبَرُ',tr:'Allāhu akbar',zh:'真主至大'},
 thana:{n:'开拜词(赞主词)',s:1,ar:'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ',tr:'Subḥānaka Allāhumma wa bi-ḥamdika, wa tabāraka ismuka, wa taʿālā jadduka, wa lā ilāha ghayruk',zh:'主啊,你是超绝的,一切赞颂归于你;你的名字吉祥,你的尊贵至高,除你之外绝无应受崇拜的。'},
@@ -199,7 +218,7 @@ suj:{m:'说“真主至大”下去叩头:先落双膝,再落双手,然后先鼻
 jal:{m:'说“真主至大”抬头坐起:坐在平放的左脚上,竖起右脚,脚趾朝向克尔白;双手放在大腿上,指尖到膝盖;稍作停顿(哈乃斐学派此处没有必须念的词)。',f:'说“真主至大”抬头坐起:双脚从右侧伸出,坐在左臀上;双手放在大腿上,指尖到膝盖;稍作停顿(哈乃斐学派此处没有必须念的词)。'},
 tash:{m:'坐姿同上,双手放在大腿上。念到“لا إله”时右手食指抬起,念到“إلا الله”时放下(拇指与中指可圈成环,其余手指收拢)。',f:'坐姿同上(坐在左臀上),双手放在大腿上。念到“لا إله”时右手食指抬起,念到“إلا الله”时放下。'},
 sal:{m:'坐姿不变,先向右转头说道安词,再向左转头重复一遍,礼拜结束。',f:'坐姿不变,先向右转头说道安词,再向左转头重复一遍,礼拜结束。'}};
-const LN={g:'m',R:2,i:0,play:0};let STEPS=[],LTM=null,LC=null,LF=null,LT=null,LTO=-1,LRUN=false;
+const LN={g:S.g||'m',R:2,i:0,play:0};let STEPS=[],LTM=null,LC=null,LF=null,LT=null,LTO=-1,LRUN=false;
 const nt=(w,n)=>Object.assign({},w,{note:n});
 function build(g,R){const st=[],A=(t,pose,act,say)=>st.push({t,pose,act:AC[act][g],say});
  A('立意','QAWM','niy',[]);A('开拜大赞词','TAKBIR','tak',[W.tak]);
@@ -213,14 +232,14 @@ function build(g,R){const st=[],A=(t,pose,act,say)=>st.push({t,pose,act:AC[act][
   if(k==R){A('末坐 · 作证词与祈祷','TASH','tash',[W.tash,W.sal,W.dua]);A('道安 · 向右','SALR','sal',[W.sl]);A('道安 · 向左','SALL','sal',[W.sl])}
   else if(k==2){A('首次坐 · 作证词','TASH','tash',[W.tash])}}
  return st}
-function lset(n,inst){const v=calc(spec(n,LN.g));if(inst||!LC){LC=v;LF=v;LT=v;LTO=-1;const f=$('#fig');f&&(f.innerHTML=fig(v));return}LF=LC.slice();LT=v;LTO=performance.now();if(!LRUN){LRUN=true;requestAnimationFrame(lloop)}}
-function lloop(t){if(!$('#fig')){LRUN=false;return}if(LTO<0){LRUN=false;return}let k=Math.min(1,(t-LTO)/800);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;LC=LF.map((a,i)=>a+(LT[i]-a)*e);$('#fig').innerHTML=fig(LC);if(k>=1){LTO=-1;LRUN=false}else requestAnimationFrame(lloop)}
+function lset(n,inst){const v=calc(spec(n,LN.g));if(inst||!LC){LC=v;LF=v;LT=v;LTO=-1;const f=$('#fig');f&&(f.innerHTML=fig(v,LN.g));return}LF=LC.slice();LT=v;LTO=performance.now();if(!LRUN){LRUN=true;requestAnimationFrame(lloop)}}
+function lloop(t){if(!$('#fig')){LRUN=false;return}if(LTO<0){LRUN=false;return}let k=Math.min(1,(t-LTO)/800);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;LC=LF.map((a,i)=>a+(LT[i]-a)*e);$('#fig').innerHTML=fig(LC,LN.g);if(k>=1){LTO=-1;LRUN=false}else requestAnimationFrame(lloop)}
 const LINFO=`<details class="card"><summary>① 礼拜前的条件</summary><p>身体与衣物、场所洁净;已做小净(无小净则礼拜无效,必要时大净);时间已到;面向克尔白;遮羞(男士:肚脐到膝盖;女士:除脸、双手、双脚外全身);心中立意。</p></details>
 <details class="card"><summary>② 男女差异一览(哈乃斐)</summary><div class="pr"><span>举手</span><span>男:至耳 / 女:至肩</span></div><div class="pr"><span>手位</span><span>男:肚脐下,环握腕 / 女:胸前,平放</span></div><div class="pr"><span>站立双脚</span><span>男:约四指宽 / 女:并拢</span></div><div class="pr"><span>鞠躬</span><span>男:背放平、腿直 / 女:稍浅、膝微屈</span></div><div class="pr"><span>叩头</span><span>男:肘离地、腹离腿 / 女:身体收拢、腹贴腿</span></div><div class="pr"><span>坐姿</span><span>男:坐左脚竖右脚 / 女:双脚出右侧、坐左臀</span></div><div class="pr"><span>出声诵读</span><span>男:可出声 / 女:一律低声</span></div></details>
 <details class="card"><summary>③ 每日五时拜功的拜数</summary><div class="pr"><span>晨礼</span><span>2 圣行 + 2 主命</span></div><div class="pr"><span>晌礼</span><span>4 圣行 + 4 主命 + 2 圣行</span></div><div class="pr"><span>晡礼</span><span>(4 圣行,非强调)+ 4 主命</span></div><div class="pr"><span>昏礼</span><span>3 主命 + 2 圣行</span></div><div class="pr"><span>宵礼</span><span>(4 圣行,非强调)+ 4 主命 + 2 圣行 + 3 单拜(Witr,瓦直布)</span></div></details>
 <details class="card"><summary>④ 诵读规则与补充</summary><p>· 主命拜的前两拜,开端章之后要诵一章短章或不少于三节经文;第 3、4 拜只念开端章。圣行拜每一拜都加诵短章。<br>· “奉主之名”与“阿米乃”哈乃斐学派低声念。<br>· 晨礼、昏礼、宵礼的前两拜(昏、宵为前两拜):领拜者须出声诵读,单独礼者可出声或低声;晌礼、晡礼低声。女士一律低声。<br>· 四拜圣行拜首次坐时,在作证词后也念祝福词。<br>· 单拜(Witr)第 3 拜诵完短章后,说“真主至大”举手至耳,再放下叠手,念库努特祈祷词:<br><span class="ar" style="font-size:20px">اللَّهُمَّ إِنَّا نَسْتَعِينُكَ وَنَسْتَغْفِرُكَ وَنُؤْمِنُ بِكَ وَنَتَوَكَّلُ عَلَيْكَ وَنُثْنِي عَلَيْكَ الْخَيْرَ وَنَشْكُرُكَ وَلَا نَكْفُرُكَ وَنَخْلَعُ وَنَتْرُكُ مَنْ يَفْجُرُكَ، اللَّهُمَّ إِيَّاكَ نَعْبُدُ وَلَكَ نُصَلِّي وَنَسْجُدُ وَإِلَيْكَ نَسْعَى وَنَحْفِدُ وَنَرْجُو رَحْمَتَكَ وَنَخْشَى عَذَابَكَ إِنَّ عَذَابَكَ بِالْكُفَّارِ مُلْحِقٌ</span></p></details>
 <p class="mu">以上按哈乃斐学派的通行做法整理,个别细节各地教法学者可能略有差异。学习礼拜请务必请教当地伊玛目或教法学者,并以其指导为准。</p>`;
-function vL(){return `<div class="row" style="margin-bottom:8px"><button class="${LN.g=='m'?'sel':''}" onclick="LN.g='m';LN.i=0;render()">男士</button><button class="${LN.g=='f'?'sel':''}" onclick="LN.g='f';LN.i=0;render()">女士</button><span style="flex:1"></span><select style="width:auto" onchange="LN.R=+this.value;LN.i=0;render()">${[[2,'两拜(如晨礼主命)'],[3,'三拜(昏礼主命)'],[4,'四拜(晌/晡/宵礼主命)']].map(x=>`<option value="${x[0]}" ${LN.R==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+function vL(){return `<div class="row" style="margin-bottom:8px"><button class="${LN.g=='m'?'sel':''}" onclick="setG('m')">男士</button><button class="${LN.g=='f'?'sel':''}" onclick="setG('f')">女士</button><span style="flex:1"></span><select style="width:auto" onchange="LN.R=+this.value;LN.i=0;render()">${[[2,'两拜(如晨礼主命)'],[3,'三拜(昏礼主命)'],[4,'四拜(晌/晡/宵礼主命)']].map(x=>`<option value="${x[0]}" ${LN.R==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
 <div class="card" style="padding:8px"><svg id="fig" viewBox="0 0 260 190" width="100%" style="display:block;max-height:240px"></svg><div class="row" style="justify-content:center;margin-top:6px"><button onclick="lstep(-1)">‹ 上一步</button><button class="p" id="lp" onclick="lplay()">${LN.play?'⏸ 暂停':'▶ 播放全程'}</button><button onclick="lstep(1)">下一步 ›</button></div></div>
 <div class="card" id="lstep"></div><details class="card"><summary>全部步骤(点击跳转)</summary><div id="lall"></div></details>${LINFO}`}
 function showStep(inst){const s=STEPS[LN.i];$('#lstep').innerHTML=`<div class="ref">步骤 ${LN.i+1} / ${STEPS.length}</div><h3 style="margin:2px 0 6px">${s.t}</h3><p style="margin:0 0 6px">${s.act}</p>`+s.say.map(w=>`<div class="note" style="margin:10px 0"><b>${w.n}</b>${w.s?'<span class="tag">低声</span>':''}${w.note?`<span class="tag">${w.note}</span>`:''}<div class="ar" style="font-size:24px">${w.ar}</div><div class="mu" style="font-style:italic">${w.tr}</div><div>${w.zh}</div></div>`).join('')+(s.say.length?'':'<p class="mu">此步骤无需念词。</p>');lset(s.pose,inst);const a=$('#lall');if(a)a.innerHTML=STEPS.map((x,i)=>`<div class="pr ${i==LN.i?'on':''}" style="cursor:pointer" onclick="lgo(${i})"><span>${i+1}. ${x.t}</span></div>`).join('')}
@@ -228,10 +247,90 @@ function initL(){STEPS=build(LN.g,LN.R);LN.i=Math.min(LN.i,STEPS.length-1);LC=nu
 const lgo=i=>{LN.i=i;showStep()},lstep=d=>{LN.i=Math.max(0,Math.min(STEPS.length-1,LN.i+d));showStep()};
 function lplay(){LN.play=!LN.play;$('#lp').textContent=LN.play?'⏸ 暂停':'▶ 播放全程';clearTimeout(LTM);if(LN.play){if(LN.i>=STEPS.length-1)LN.i=0,showStep();lnext()}}
 function lnext(){clearTimeout(LTM);LTM=setTimeout(()=>{if(!$('#fig')||!LN.play)return;if(LN.i>=STEPS.length-1){LN.play=0;$('#lp').textContent='▶ 播放全程';return}LN.i++;showStep();lnext()},3600)}
+/* ---- 小净 / 大净 ---- */
+Object.assign(W,{
+bism:{n:'奉主之名',ar:'بِسْمِ اللَّهِ',tr:'Bismillāh',zh:'奉真主之名。'},
+wd1:{n:'小净后的作证词',ar:'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',tr:'Ashhadu an lā ilāha illallāhu waḥdahū lā sharīka lah, wa ashhadu anna Muḥammadan ʿabduhū wa rasūluh',zh:'我作证除真主外绝无应受崇拜的,他是独一的、没有伙伴的;我作证穆罕默德是他的仆人和使者。'},
+wd2:{n:'可加念',ar:'اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ',tr:'Allāhumma ijʿalnī minat-tawwābīna wajʿalnī minal-mutaṭahhirīn',zh:'主啊,求你使我成为常常悔罪的人,成为洁净的人。'}});
+const RG={
+hands:['<circle cx="51" cy="153" r="10"/><circle cx="149" cy="153" r="10"/>',[[51,146],[149,146]]],
+mouth:['<ellipse cx="100" cy="54" rx="10" ry="6"/>',[[100,44]]],
+nose:['<ellipse cx="100" cy="46" rx="6" ry="8"/>',[[100,32]]],
+face:['<circle cx="100" cy="42" r="19"/>',[[90,20],[110,20]]],
+rarm:['<line x1="66" y1="84" x2="52" y2="150" stroke-width="18" stroke-linecap="round"/><circle cx="51" cy="153" r="10"/>',[[60,96],[54,130]]],
+larm:['<line x1="134" y1="84" x2="148" y2="150" stroke-width="18" stroke-linecap="round"/><circle cx="149" cy="153" r="10"/>',[[140,96],[146,130]]],
+head:['<ellipse cx="100" cy="28" rx="21" ry="13"/>',[[90,8],[110,8]]],
+ears:['<circle cx="79" cy="44" r="7"/><circle cx="121" cy="44" r="7"/>',[[79,34],[121,34]]],
+neck:['<rect x="90" y="60" width="20" height="20" rx="6"/>',[[100,52]]],
+rfoot:['<line x1="87" y1="205" x2="85" y2="236" stroke-width="22" stroke-linecap="round"/><ellipse cx="84" cy="243" rx="15" ry="8"/>',[[84,200],[90,222]]],
+lfoot:['<line x1="113" y1="205" x2="115" y2="236" stroke-width="22" stroke-linecap="round"/><ellipse cx="116" cy="243" rx="15" ry="8"/>',[[116,200],[110,222]]],
+gh_head:['<circle cx="100" cy="38" r="26"/>',[[88,6],[112,6]]],
+gh_r:['<rect x="46" y="62" width="54" height="190" rx="18"/>',[[58,58],[80,62],[52,96]]],
+gh_l:['<rect x="100" y="62" width="54" height="190" rx="18"/>',[[142,58],[120,62],[148,96]]],
+gh_all:['<rect x="44" y="12" width="112" height="242" rx="46"/>',[[66,8],[100,4],[134,8]]]};
+function front(rs,g){const f=g=='f',O='#2b3a31',SK='#e6b98f',R=f?'#6b5b95':'#f1eee4',
+ ln=(a,b,c,d,w,col)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${O}" stroke-width="${w+3}" stroke-linecap="round"/><line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`,
+ el=(x,y,rx,ry,col)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${col}" stroke="${O}" stroke-width="1.8"/>`;
+ let o='<rect width="200" height="260" rx="12" fill="#e9f1ec"/>';
+ o+=ln(88,190,86,236,18,SK)+ln(112,190,114,236,18,SK)+el(84,243,13,6.5,SK)+el(116,243,13,6.5,SK);
+ o+=`<path d="${f?'M66 74 Q100 66 134 74 L148 232 Q100 241 52 232Z':'M66 74 Q100 66 134 74 L140 198 Q100 206 60 198Z'}" fill="${R}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+ if(f)o+=el(84,243,13,6.5,SK)+el(116,243,13,6.5,SK);
+ o+=ln(66,84,52,150,14,f?R:SK)+ln(134,84,148,150,14,f?R:SK)+el(51,153,7.5,7.5,SK)+el(149,153,7.5,7.5,SK);
+ if(f){o+=ln(66,84,56,118,14,R)+ln(134,84,144,118,14,R)+ln(56,118,52,148,14,SK)+ln(144,118,148,148,14,SK)}
+ o+=`<rect x="92" y="58" width="16" height="18" rx="5" fill="${SK}" stroke="${O}" stroke-width="1.8"/>`+el(79,44,5,7,SK)+el(121,44,5,7,SK)+el(100,42,20,21,SK);
+ o+=`<path d="M80 38 Q80 19 100 19 Q120 19 120 38 Q112 29 100 29 Q88 29 80 38Z" fill="#3b2f2a"/><circle cx="93" cy="42" r="2" fill="${O}"/><circle cx="107" cy="42" r="2" fill="${O}"/><path d="M100 44 L98 49 L102 49" fill="none" stroke="#b98a68" stroke-width="1.4"/><path d="M94 54 Q100 58 106 54" fill="none" stroke="#a5503f" stroke-width="2" stroke-linecap="round"/>`;
+ (rs||[]).forEach(k=>{const r=RG[k];if(!r)return;o+=`<g fill="#3fa7e0" stroke="#3fa7e0" opacity=".5">${r[0]}<animate attributeName="opacity" values=".6;.2;.6" dur="1.3s" repeatCount="indefinite"/></g>`;r[1].forEach((c,i)=>{o+=`<circle cx="${c[0]+(i%2?4:-3)}" cy="${c[1]}" r="2.6" fill="#2f9be0"><animate attributeName="cy" values="${c[1]};${c[1]+18}" dur="1.1s" begin="${i*.3}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.1s" begin="${i*.3}s" repeatCount="indefinite"/></circle>`})});return o}
+const ga=a=>typeof a=='string'?a:a[LN.g];
+const WU=[
+{t:'立意并说“奉主之名”',k:'圣行',r:[],a:'在干净处坐或站,心中立意:“我为礼拜而做小净”;然后说“奉主之名”。用水要节约,不要浪费。',say:[W.bism]},
+{t:'洗双手至手腕',k:'圣行',r:['hands'],a:'先右后左,洗三次;洗到手心、手背、指缝(十指相交搓洗),戴戒指的要转动戒指。',say:[]},
+{t:'漱口',k:'圣行',r:['mouth'],a:'右手捧水入口,漱遍口腔后吐出,共三次。斋戒中轻漱,不要咽下。',say:[]},
+{t:'吸水入鼻并擤出',k:'圣行',r:['nose'],a:'右手吸少量水入鼻孔,再用左手擤出,共三次。斋戒中轻吸。',say:[]},
+{t:'洗脸',k:'主命(一次)· 圣行(三次)',r:['face'],a:{m:'从额头发际洗到下巴底、左右耳际之间的整个面部,三次。有胡须者,再用湿手指梳理胡须(圣行)。',f:'从额头发际洗到下巴底、左右耳际之间的整个面部,三次。脸上不要留有会隔水的化妆品。'},say:[]},
+{t:'洗右臂至肘',k:'主命',r:['rarm'],a:'从指尖洗到肘部,必须包括肘在内,共三次。手表、手镯要移动或取下,保证水到皮肤。',say:[]},
+{t:'洗左臂至肘',k:'主命',r:['larm'],a:'同样从指尖洗到肘部(含肘),三次。',say:[]},
+{t:'抹头',k:'主命(至少抹四分之一)· 圣行(抹全头一次)',r:['head'],a:{m:'用湿手从前额抹到后颈,再抹回前额,抹一次。',f:'用湿手抹头一次,须直接抹到头发或头皮(哈乃斐学派不可隔着头巾抹),可把头巾稍掀开,或把手伸到头巾下面。'},say:[]},
+{t:'抹双耳',k:'圣行',r:['ears'],a:'用抹头剩下的湿手(不必另取水):食指抹耳内,拇指抹耳外。',say:[]},
+{t:'抹后颈',k:'提倡',r:['neck'],a:'用双手手背从后颈中部抹向两侧;不抹喉咙前面。',say:[]},
+{t:'洗右脚至踝',k:'主命',r:['rfoot'],a:'从脚趾洗到脚踝,必须包括踝骨在内,三次;用左手小指从右脚小趾开始梳洗趾缝。',say:[]},
+{t:'洗左脚至踝',k:'主命',r:['lfoot'],a:'同样洗到踝骨(含踝),三次;小指梳洗趾缝,到左脚小趾为止。',say:[]},
+{t:'小净后的作证词',k:'圣行',r:[],a:'面向克尔白,念作证词与祈祷。小净完成,可以礼拜。',say:[W.wd1,W.wd2]}];
+const GU=[
+{t:'立意并说“奉主之名”',k:'圣行',r:[],a:'在隐蔽处进行,遮好羞体。心中立意:“我为除去大不洁而做大净”;说“奉主之名”。',say:[W.bism]},
+{t:'洗双手至手腕',k:'圣行',r:['hands'],a:'洗三次。',say:[]},
+{t:'洗私处与身上污秽',k:'圣行',r:[],a:'用左手清洗私处和身上沾到的一切污秽,洗净后再洗手。',say:[]},
+{t:'做完整的小净',k:'圣行',r:['face','rarm','larm'],a:'按小净的步骤做完(洗手、漱口、吸水入鼻、洗脸、洗臂、抹头、抹耳)。若站在积水中,可把洗脚留到最后。',say:[]},
+{t:'彻底漱口与吸水入鼻',k:'主命',r:['mouth','nose'],a:'哈乃斐学派把这两项列为大净的主命:漱口让水到口腔各处,吸水入鼻要到鼻孔柔软处。斋戒中做大净者轻漱轻吸,不让水咽下。',say:[]},
+{t:'冲洗头部三次',k:'主命(全身必须洗到)',r:['gh_head'],a:{m:'把水浇在头顶三次,使水浸透头发根和头皮;有胡须者,水也要到胡须下的皮肤。',f:'把水浇在头顶三次,使水浸透发根。发辫若水能浸到发根,不必拆开;辫子太紧水进不去,则须拆开。'},say:[]},
+{t:'冲洗右半身三次',k:'主命(全身必须洗到)',r:['gh_r'],a:'先从右肩浇起,洗遍右半身,三次;边浇边搓。',say:[]},
+{t:'冲洗左半身三次',k:'主命(全身必须洗到)',r:['gh_l'],a:'再从左肩浇起,洗遍左半身,三次。',say:[]},
+{t:'检查隐蔽处并洗脚',k:'主命(全身必须洗到)',r:['rfoot','lfoot'],a:'确认水到肚脐、腋下、耳后和耳廓、指缝趾缝、膝弯、胯部;身上不留隔水物(指甲油、胶、蜡等)。之前没洗脚的,此时洗脚。',say:[]},
+{t:'大净完成',k:'',r:['gh_all'],a:'大净完毕。若已按上面做过完整的小净,不必再另做小净,即可礼拜、诵经。',say:[]}];
+const D=(t,b)=>`<details class="card"><summary>${t}</summary>${b}</details>`;
+const WINFO=D('① 主命与圣行','<p>小净的<b>主命</b>只有四项:洗脸、洗双臂(含肘)、抹头(至少四分之一)、洗双脚(含踝)。其余都是圣行或提倡:立意、奉主之名、洗手、漱口、吸水入鼻、梳理胡须与指趾缝、抹耳、抹后颈、依次连续、先右后左、各洗三次。</p>')
++D('② 哪些事会破坏小净','<p>· 从前后二窍排出任何东西(大小便、放屁、前列腺液等)<br>· 身体流出血或脓,并流出伤口范围<br>· 呕吐满口<br>· 躺着或倚靠着睡着<br>· 昏迷、昏厥、醉酒、神志失常<br>· 礼拜中(有鞠躬叩头的礼拜)放声大笑<br>触摸私处、触碰异性、吃骆驼肉,在哈乃斐学派中<b>不</b>破坏小净。</p>')
++D('③ 皮袜擦拭与土净','<p><b>擦皮袜:</b>先洗脚并做完整小净后穿上皮袜,之后小净时可擦袜面代替洗脚:居家一昼夜,旅行三昼夜。<br><b>土净(无水或用水有害时):</b>立意;双手拍净土一次,抹脸;再拍一次,抹双臂至肘(含肘)。</p>')
++D('④ 女士须知','<p>指甲油等不透水的涂料会阻止水到皮肤,须卸掉才有效;抹头须抹到头发或头皮,不能隔着头巾;月经、产后出血期间不礼拜,结束后先做大净再礼拜。</p>')
++'<p class="mu">以上按哈乃斐学派通行做法整理,具体细节请向当地伊玛目或教法学者求证。</p>';
+const GINFO=D('① 什么时候需要大净','<p>· 行房或排精之后(遗精、梦遗等)<br>· 女性月经结束后<br>· 女性产后出血(恶露)结束后<br>未大净之前,不能礼拜、触摸经文、诵读古兰经。</p>')
++D('② 主命三项(哈乃斐)','<p>1. 漱口(水到口腔各处) 2. 吸水入鼻 3. 洗遍全身,使水到每一处皮肤和发根。其余步骤是圣行。</p>')
++D('③ 注意事项','<p>· 水不到的地方,大净无效:肚脐、耳后、腋下、指缝趾缝要特别留意<br>· 指甲油、胶、蜡等隔水物要先去除<br>· 做大净时遮好羞体,节约用水<br>· 女士月经或产后出血一结束,应立即大净</p>')
++'<p class="mu">以上按哈乃斐学派通行做法整理,具体细节请向当地伊玛目或教法学者求证。</p>';
+const WN={i:0,play:0};let WTM=null;
+const gbtn=()=>`<div class="row" style="margin-bottom:8px"><button class="${LN.g=='m'?'sel':''}" onclick="setG('m')">男士</button><button class="${LN.g=='f'?'sel':''}" onclick="setG('f')">女士</button></div>`;
+function setG(g){LN.g=S.g=g;save();LN.i=0;WN.i=0;render()}
+function vW(){return gbtn()+`<div class="card" style="padding:8px"><svg id="wfig" viewBox="0 0 200 260" width="100%" style="display:block;max-height:300px"></svg><div class="row" style="justify-content:center;margin-top:6px"><button onclick="wstep(-1)">‹ 上一步</button><button class="p" id="wp" onclick="wplay()">${WN.play?'⏸ 暂停':'▶ 自动播放'}</button><button onclick="wstep(1)">下一步 ›</button></div></div><div class="card" id="wstep"></div><details class="card"><summary>全部步骤(点击跳转)</summary><div id="wall"></div></details>`+(S.sub=='wudu'?WINFO:GINFO)}
+function showW(){const st=S.sub=='wudu'?WU:GU,s=st[WN.i];$('#wstep').innerHTML=`<div class="ref">步骤 ${WN.i+1} / ${st.length} ${s.k?`<span class="tag">${s.k}</span>`:''}</div><h3 style="margin:2px 0 6px">${s.t}</h3><p style="margin:0 0 6px">${ga(s.a)}</p>`+s.say.map(w=>`<div class="note" style="margin:10px 0"><b>${w.n}</b><div class="ar" style="font-size:24px">${w.ar}</div><div class="mu" style="font-style:italic">${w.tr}</div><div>${w.zh}</div></div>`).join('');$('#wfig').innerHTML=front(s.r,LN.g);$('#wall').innerHTML=st.map((x,i)=>`<div class="pr ${i==WN.i?'on':''}" style="cursor:pointer" onclick="wgo(${i})"><span>${i+1}. ${x.t}</span></div>`).join('')}
+function initW(){const st=S.sub=='wudu'?WU:GU;WN.i=Math.min(WN.i,st.length-1);showW()}
+const wgo=i=>{WN.i=i;showW()},wstep=d=>{const n=(S.sub=='wudu'?WU:GU).length;WN.i=Math.max(0,Math.min(n-1,WN.i+d));showW()};
+function wplay(){WN.play=!WN.play;$('#wp').textContent=WN.play?'⏸ 暂停':'▶ 自动播放';clearTimeout(WTM);if(WN.play){const n=(S.sub=='wudu'?WU:GU).length;if(WN.i>=n-1)WN.i=0,showW();wnext()}}
+function wnext(){clearTimeout(WTM);WTM=setTimeout(()=>{if(!$('#wfig')||!WN.play)return;const n=(S.sub=='wudu'?WU:GU).length;if(WN.i>=n-1){WN.play=0;$('#wp').textContent='▶ 自动播放';return}WN.i++;showW();wnext()},3800)}
+function vH(){const T=[['time','礼拜时间'],['pray','礼拜教程'],['wudu','小净'],['ghusl','大净']];return `<div class="row" style="margin-bottom:10px;gap:6px">${T.map(t=>`<button class="${S.sub==t[0]?'sel':''}" onclick="S.sub='${t[0]}';save();render()">${t[1]}</button>`).join('')}</div>`+({pray:vL,wudu:vW,ghusl:vW}[S.sub]||vP)()}
+S.sub=S.sub||'time';if(S.tab>4){S.tab=0;S.sub='pray'}
 
 /* ---------- 框架 ---------- */
 function go(t){S.tab=t;save();lastDay='';render();scrollTo(0,0)}
-function render(){document.querySelectorAll('#nav button').forEach((b,i)=>b.classList.toggle('on',b.dataset.t==S.tab));$('#app').innerHTML=[vP,vR,vZ,vT,vM,vL][S.tab]();if(S.tab==0){lastDay='';tick()}if(S.tab==1)drawList();if(S.tab==2)updZ();if(S.tab==5)initL()}
+function render(){document.querySelectorAll('#nav button').forEach((b,i)=>b.classList.toggle('on',b.dataset.t==S.tab));$('#app').innerHTML=[vH,vR,vZ,vT,vM][S.tab]();if(S.tab==0){if(S.sub=='pray')initL();else if(S.sub=='wudu'||S.sub=='ghusl')initW();else{lastDay='';tick()}}if(S.tab==1)drawList();if(S.tab==2)updZ()}
 render();setInterval(tick,1000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
